@@ -1,11 +1,7 @@
 -- ============================================================
--- Run each file below in the Supabase SQL Editor in this order.
--- Every file is safe to re-run (IF NOT EXISTS / ON CONFLICT DO NOTHING).
---
--- Architecture note:
--- All admin writes go through app/api/* routes using the service
--- role key (SUPABASE_SECRET_KEY), which bypasses RLS entirely.
--- RLS write policies are only needed for client-side storage uploads.
+-- Historical checklist only. It omits current schema and policy changes.
+-- Use the versioned migration in migrations/ for an empty project.
+-- See README.md before working with an existing database.
 -- ============================================================
 
 -- 1.  storage/buckets.sql       — create storage buckets

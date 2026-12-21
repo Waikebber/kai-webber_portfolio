@@ -3,12 +3,22 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "predev": "node scripts/check.mjs dev",
+    "dev": "next dev --hostname localhost --port 3000",
+    "dev:check": "node scripts/check.mjs",
+    "db:seed": "node scripts/seed.mjs",
+    "db:reset": "node scripts/seed.mjs --reset",
+    "test:env": "node --test scripts/environment.test.mjs",
+    "test:dev": "node scripts/test-development.mjs",
+    "typecheck": "tsc --noEmit --incremental false",
+    "prebuild": "node scripts/check.mjs build",
     "build": "next build",
+    "prestart": "node scripts/check.mjs start",
     "start": "next start",
     "lint": "eslint"
   },
   "dependencies": {
+    "@next/env": "16.3.4",
     "@supabase/ssr": "^0.10.2",
     "@supabase/supabase-js": "^2.105.3",
     "framer-motion": "^12.38.0",

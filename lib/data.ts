@@ -14,7 +14,11 @@ export function getExperience(): ExperienceEntry[] {
 }
 
 export function getProjects(): Project[] {
-  return (projectsData as Project[]).sort((a, b) => a.order - b.order);
+  return (projectsData as Project[]).map(project =>
+    project.link?.startsWith("/storage/")
+      ? { ...project, link: process.env.NEXT_PUBLIC_SUPABASE_URL + project.link }
+      : project
+  ).sort((a, b) => a.order - b.order);
 }
 
 export function getSkills(): SkillGroup[] {

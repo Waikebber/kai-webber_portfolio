@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { requestTestRecovery } from "@/app/actions/onboarding";
 
 export type LoginStep = "credentials" | "mfa" | "forgot";;
 
@@ -77,6 +78,19 @@ export function useLogin() {
     setMessage(null);
     setLoading(true);
 
+    if (process.env.NEXT_PUBLIC_APP_ENV !== "production") {
+      try {
+        const { error } = await requestTestRecovery(forgotEmail.trim());
+        if (error) return setError(error);
+        setMessage("Open .local-dev/inbox/recovery.txt for your development link.");
+        setSent(true);
+      } catch {
+        setError("Development mail could not be saved.");
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
     const supabase = createClient();
     const { error } = await supabase.auth.resetPasswordForEmail(forgotEmail, {
       redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,

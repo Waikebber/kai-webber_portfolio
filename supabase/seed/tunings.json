@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Standard",
+    "strings": "E A D G B E"
+  },
+  {
+    "name": "Eb Standard",
+    "strings": "Eb Ab Db Gb Bb Eb"
+  },
+  {
+    "name": "Drop D",
+    "strings": "D A D G B E"
+  },
+  {
+    "name": "Open G",
+    "strings": "D G D G B D"
+  },
+  {
+    "name": "DADGAD",
+    "strings": "D A D G A D"
+  },
+  {
+    "name": "Low C",
+    "strings": "C G D G A D"
+  },
+  {
+    "name": null,
+    "strings": "G G D G A D"
+  },
+  {
+    "name": "Open D",
+    "strings": "D A D F# A D"
+  },
+  {
+    "name": null,
+    "strings": "F A D G B E"
+  },
+  {
+    "name": "Asus4",
+    "strings": "D A E A E E"
+  }
+]

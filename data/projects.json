@@ -46,7 +46,7 @@
     "subtitle": "Senior Capstone · Team Project",
     "description": "For my senior capstone, my team built the System for Envisioning Environment (SEE) — a wearable device to help blind individuals navigate without a cane. I led the stereo vision module — obstacle detection and depth estimation using Python and Raspberry Pi cameras.",
     "chips": ["Stereovision", "Python", "Arduino", "Image Recognition"],
-    "link": "https://uplbpxblcipaxuzvhzwc.supabase.co/storage/v1/object/public/docs/projects/Final%20Report%20Capstone.pdf",
+    "link": "/storage/v1/object/public/docs/projects/Final%20Report%20Capstone.pdf",
     "linkType": "doc",
     "size": "small",
     "order": 3
