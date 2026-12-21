@@ -72,7 +72,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     router.refresh();
   }
 
-  if (isLogin) return <>{children}</>;
+  const target = process.env.NEXT_PUBLIC_APP_ENV;
+  const badge = target !== "production" && (
+    <span className="rounded border border-teal/40 bg-surface-teal px-2 py-1 text-[10px] tracking-widest text-teal uppercase">
+      {target}
+    </span>
+  );
+  if (isLogin) return <><div className="fixed right-4 top-4 z-50">{badge}</div>{children}</>;
 
   const navItems = role ? ALL_NAV_ITEMS.filter((item) => item.roles.includes(role)) : [];
   const pageName = getPageName(pathname);
@@ -112,6 +118,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           >
             KW
           </Link>
+          {badge}
         </div>
         <p style={{ fontSize: "0.75rem", color: "#888" }}>{pageName}</p>
       </header>

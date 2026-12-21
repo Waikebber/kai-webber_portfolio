@@ -26,7 +26,9 @@ export default function AdminLoginPage() {
   const subtitles: Record<typeof step, string> = {
     credentials: "Enter your credentials to continue",
     mfa: "Enter the 6-digit code from your authenticator app",
-    forgot: "Enter your email and we'll send you a reset link",
+    forgot: process.env.NEXT_PUBLIC_APP_ENV === "development"
+      ? "Enter a test address ending in @example.com to save a local reset link"
+      : "Enter your email and we'll send you a reset link",
   };
 
   return (

@@ -18,7 +18,7 @@ export default function SetupBanner() {
     setResent(true);
   }
 
-  if (status === "none") return null;
+  if (status === "none" || (status === "email" && process.env.NEXT_PUBLIC_APP_ENV !== "production")) return null;
 
   if (status === "email") {
     return (

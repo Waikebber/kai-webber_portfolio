@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { deliverTestLink } from "@/lib/supabase/dev-mail";
 
 async function requireFullAdmin() {
   const supabase = await createClient();
@@ -57,6 +58,11 @@ export async function POST(request: NextRequest) {
 
   const { email } = await request.json();
   if (!email?.trim()) return NextResponse.json({ error: "Email is required" }, { status: 400 });
+
+  if (process.env.NEXT_PUBLIC_APP_ENV !== "production") {
+    const { error } = await deliverTestLink("invite", email.trim());
+    return error ? NextResponse.json({ error }, { status: 400 }) : NextResponse.json({ ok: true });
+  }
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? request.headers.get("origin") ?? "";
   const admin = createAdminClient();

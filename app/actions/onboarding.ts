@@ -1,6 +1,11 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { deliverTestLink } from "@/lib/supabase/dev-mail";
+
+export async function requestTestRecovery(email: string) {
+  return deliverTestLink("recovery", email);
+}
 
 /**
  * Saves password_set_at server-side using the request cookies — more reliable
@@ -25,6 +30,9 @@ export async function savePasswordSet(): Promise<{ error: string | null }> {
  * genuinely unconfirmed — Supabase silently no-ops for confirmed addresses.
  */
 export async function resendEmailConfirmation(email: string): Promise<{ error: string | null }> {
+  if (process.env.NEXT_PUBLIC_APP_ENV !== "production") {
+    return { error: "Confirmation emails are disabled outside production." };
+  }
   const supabase = await createClient();
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "";
   const { error } = await supabase.auth.resend({
