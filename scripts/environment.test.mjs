@@ -38,7 +38,6 @@ test("accept pinned local environment and reject unsafe overrides", local, () =>
   for (const config of [
     { APP_ENV: "production" }, { SUPABASE_SECRET_KEY: "" }, { NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "" },
     { NEXT_PUBLIC_SITE_URL: "https://kaiwebber.com" }, { PORT: "3001" },
-    { NEXT_PUBLIC_MARKETS_ENABLED: "true" }, { MARKETS_API_KEY: "fixture" }, { MARKETS_API_URL: "fixture" },
     { RENDER: "true" },
   ]) assert.throws(() => validateEnvironment({ ...env, ...config }, true));
 });

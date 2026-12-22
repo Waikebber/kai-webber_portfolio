@@ -15,9 +15,6 @@ const ALL_NAV_ITEMS = [
   { label: "Photos", href: "/admin/photos", roles: ["full-admin"] },
   { label: "Guitar Tabs", href: "/admin/guitar-tabs", roles: ["full-admin", "guest-admin"] },
   { label: "Tuner", href: "/admin/guitar-tuner", roles: ["full-admin", "guest-admin"] },
-  ...(process.env.NEXT_PUBLIC_MARKETS_ENABLED === "true"
-    ? [{ label: "Markets", href: "/admin/markets", roles: ["full-admin", "guest-admin"] }]
-    : []),
 ];
 
 function getPageName(pathname: string): string {
@@ -29,8 +26,6 @@ function getPageName(pathname: string): string {
   if (pathname === "/admin/photos/upload") return "Upload Photo";
   if (pathname.startsWith("/admin/guitar-tabs")) return "Guitar Tabs";
   if (pathname.startsWith("/admin/guitar-tuner")) return "Tuner";
-  if (pathname.startsWith("/admin/markets/universe")) return "Markets — Universe";
-  if (pathname.startsWith("/admin/markets")) return "Markets";
   return "Admin";
 }
 
