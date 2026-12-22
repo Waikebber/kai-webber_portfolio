@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { SectorDetail } from "@/types/markets";
-import { fmt, pct, timeAgo } from "@/lib/marketsFormat";
+import { pct, timeAgo } from "@/lib/marketsFormat";
 import SignalBadge from "./SignalBadge";
 import SentimentLabel from "./ticker-modal/SentimentLabel";
 
@@ -16,34 +16,12 @@ interface Props {
 }
 
 export default function SectorModal({ sector, onClose, onTickerClick }: Props) {
-  const [detail, setDetail] = useState<SectorDetail | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(false);
-  const [activeTab, setActiveTab] = useState<Tab>("stocks");
-
-  useEffect(() => {
-    if (!sector) { setDetail(null); setError(false); return; }
-    setLoading(true);
-    setError(false);
-    setActiveTab("stocks");
-    fetch(`/api/markets/sectors/${encodeURIComponent(sector)}`)
-      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-      .then(setDetail)
-      .catch(() => setError(true))
-      .finally(() => setLoading(false));
-  }, [sector]);
-
   useEffect(() => {
     if (!sector) return;
     const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, [sector, onClose]);
-
-  const TABS: { id: Tab; label: string }[] = [
-    { id: "stocks", label: `Stocks${detail ? ` (${detail.tickers.length})` : ""}` },
-    { id: "news",   label: `News${detail ? ` (${detail.recent_articles.length})` : ""}` },
-  ];
 
   return (
     <AnimatePresence>
@@ -64,71 +42,103 @@ export default function SectorModal({ sector, onClose, onTickerClick }: Props) {
             transition={{ duration: 0.2 }}
             onClick={onClose}
           >
-            <div
-              className="relative w-full overflow-hidden flex flex-col"
-              style={{
-                maxWidth: "42rem",
-                maxHeight: "85vh",
-                background: "#141417",
-                border: "1px solid rgba(255,255,255,0.1)",
-                borderRadius: "0.875rem",
-              }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Header */}
-              <div
-                className="flex items-center justify-between gap-3 px-5 py-4 shrink-0"
-                style={{ borderBottom: "1px solid rgba(255,255,255,0.08)" }}
-              >
-                <span className="text-warm-white font-semibold" style={{ fontSize: "1rem" }}>{sector}</span>
-                <button
-                  onClick={onClose}
-                  className="text-muted hover:text-warm-white transition-colors cursor-pointer shrink-0"
-                >
-                  ✕
-                </button>
-              </div>
-
-              {/* Tabs */}
-              <div
-                className="flex items-center gap-1 px-4 shrink-0"
-                style={{ borderBottom: "1px solid rgba(255,255,255,0.08)" }}
-              >
-                {TABS.map((tab) => (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className="cursor-pointer transition-colors"
-                    style={{
-                      padding: "0.75rem",
-                      fontSize: "0.875rem",
-                      color: activeTab === tab.id ? "#61c1d8" : "#888",
-                      borderBottom: activeTab === tab.id ? "2px solid #61c1d8" : "2px solid transparent",
-                      marginBottom: "-1px",
-                    }}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Content */}
-              <div className="flex-1 overflow-y-auto pt-1">
-                {loading || !detail ? (
-                  <div className="flex items-center justify-center p-12">
-                    <p className="text-muted text-[13px]">{loading ? "Loading…" : error ? "Sector not found" : "No data"}</p>
-                  </div>
-                ) : activeTab === "stocks" ? (
-                  <StocksTab tickers={detail.tickers} onTickerClick={(t) => { onClose(); onTickerClick(t); }} />
-                ) : (
-                  <NewsTab articles={detail.recent_articles} />
-                )}
-              </div>
-            </div>
+            <SectorContent
+              key={sector}
+              sector={sector}
+              onClose={onClose}
+              onTickerClick={onTickerClick}
+            />
           </motion.div>
         </>
       )}
     </AnimatePresence>
+  );
+}
+
+function SectorContent({ sector, onClose, onTickerClick }: Props & { sector: string }) {
+  const [detail, setDetail] = useState<SectorDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [activeTab, setActiveTab] = useState<Tab>("stocks");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    fetch(`/api/markets/sectors/${encodeURIComponent(sector)}`, { signal })
+      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then(setDetail)
+      .catch(() => { if (!signal.aborted) setError(true); })
+      .finally(() => { if (!signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [sector]);
+
+  const TABS: { id: Tab; label: string }[] = [
+    { id: "stocks", label: `Stocks${detail ? ` (${detail.tickers.length})` : ""}` },
+    { id: "news",   label: `News${detail ? ` (${detail.recent_articles.length})` : ""}` },
+  ];
+
+  return (
+    <div
+      className="relative w-full overflow-hidden flex flex-col"
+      style={{
+        maxWidth: "42rem",
+        maxHeight: "85vh",
+        background: "#141417",
+        border: "1px solid rgba(255,255,255,0.1)",
+        borderRadius: "0.875rem",
+      }}
+      onClick={(e) => e.stopPropagation()}
+    >
+      {/* Header */}
+      <div
+        className="flex items-center justify-between gap-3 px-5 py-4 shrink-0"
+        style={{ borderBottom: "1px solid rgba(255,255,255,0.08)" }}
+      >
+        <span className="text-warm-white font-semibold" style={{ fontSize: "1rem" }}>{sector}</span>
+        <button
+          onClick={onClose}
+          className="text-muted hover:text-warm-white transition-colors cursor-pointer shrink-0"
+        >
+          ✕
+        </button>
+      </div>
+
+      {/* Tabs */}
+      <div
+        className="flex items-center gap-1 px-4 shrink-0"
+        style={{ borderBottom: "1px solid rgba(255,255,255,0.08)" }}
+      >
+        {TABS.map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className="cursor-pointer transition-colors"
+            style={{
+              padding: "0.75rem",
+              fontSize: "0.875rem",
+              color: activeTab === tab.id ? "#61c1d8" : "#888",
+              borderBottom: activeTab === tab.id ? "2px solid #61c1d8" : "2px solid transparent",
+              marginBottom: "-1px",
+            }}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 overflow-y-auto pt-1">
+        {loading || !detail ? (
+          <div className="flex items-center justify-center p-12">
+            <p className="text-muted text-[13px]">{loading ? "Loading…" : error ? "Sector not found" : "No data"}</p>
+          </div>
+        ) : activeTab === "stocks" ? (
+          <StocksTab tickers={detail.tickers} onTickerClick={(t) => { onClose(); onTickerClick(t); }} />
+        ) : (
+          <NewsTab articles={detail.recent_articles} />
+        )}
+      </div>
+    </div>
   );
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 export function usePhotoUpload(locationsForRegion: string[]) {
@@ -20,17 +20,16 @@ export function usePhotoUpload(locationsForRegion: string[]) {
     return () => { if (preview) URL.revokeObjectURL(preview); };
   }, [preview]);
 
-  const onDrop = useCallback((e: React.DragEvent) => {
+  function onDrop(e: React.DragEvent) {
     e.preventDefault();
     setDragging(false);
     const f = e.dataTransfer.files?.[0];
     if (f) selectFile(f);
-  }, []);
+  }
 
   function selectFile(f: File) {
     setFile(f);
     setFilename(f.name);
-    if (preview) URL.revokeObjectURL(preview);
     setPreview(URL.createObjectURL(f));
   }
 

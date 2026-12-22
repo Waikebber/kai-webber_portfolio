@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useSongs } from "@/hooks/admin/useSongs";
 import { useArtists } from "@/hooks/admin/useArtists";
 import { useGenres } from "@/hooks/admin/useGenres";
-import { useTunings } from "@/hooks/admin/useTunings";
 import SongRow from "@/components/admin/guitar-tabs/SongRow";
 import SongPanel from "@/components/admin/guitar-tabs/SongPanel";
 import type { Song } from "@/types/guitar-tabs";
@@ -21,7 +20,6 @@ export default function SongsPage({
   const { songs, loading, refresh } = useSongs(artistId);
   const { artists } = useArtists(genreId);
   const { genres } = useGenres();
-  const { tunings } = useTunings();
   const [panelOpen, setPanelOpen] = useState(false);
   const [editingSong, setEditingSong] = useState<Song | null>(null);
 
@@ -121,7 +119,6 @@ export default function SongsPage({
         song={editingSong}
         artists={artists}
         genres={genres}
-        tunings={tunings}
         currentArtistId={artistId}
         currentGenreId={genreId}
         isOpen={panelOpen}

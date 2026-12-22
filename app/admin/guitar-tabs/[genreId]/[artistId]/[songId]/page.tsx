@@ -60,7 +60,7 @@ export default function TabOptionsPage({
       autoEditDone.current = true;
       openEdit(tabs[0]);
     }
-  }, [loading, tabs]);
+  }, [loading, tabs, searchParams]);
 
   function openAdd() {
     setEditingTab(null);

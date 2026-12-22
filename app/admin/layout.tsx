@@ -36,8 +36,6 @@ function getPageName(pathname: string): string {
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [role, setRole] = useState<string | null>(null);
 
   const isLogin = pathname === "/admin/login";
@@ -56,7 +54,33 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     });
   }, [isLogin]);
 
-  useEffect(() => { setDrawerOpen(false); }, [pathname]);
+  const target = process.env.NEXT_PUBLIC_APP_ENV;
+  const badge = target !== "production" && (
+    <span className="rounded border border-teal/40 bg-surface-teal px-2 py-1 text-[10px] tracking-widest text-teal uppercase">
+      {target}
+    </span>
+  );
+  if (isLogin) return <><div className="fixed right-4 top-4 z-50">{badge}</div>{children}</>;
+
+  return (
+    <div className="min-h-screen bg-bg">
+      <AdminNavigation key={pathname} pathname={pathname} role={role} badge={badge} />
+      {/* Main */}
+      <main style={{ maxWidth: "75rem", margin: "0 auto", padding: "1.5rem" }}>
+        <SetupBanner />
+        {children}
+      </main>
+    </div>
+  );
+}
+
+function AdminNavigation({ pathname, role, badge }: {
+  pathname: string;
+  role: string | null;
+  badge: React.ReactNode;
+}) {
+  const router = useRouter();
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -72,19 +96,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     router.refresh();
   }
 
-  const target = process.env.NEXT_PUBLIC_APP_ENV;
-  const badge = target !== "production" && (
-    <span className="rounded border border-teal/40 bg-surface-teal px-2 py-1 text-[10px] tracking-widest text-teal uppercase">
-      {target}
-    </span>
-  );
-  if (isLogin) return <><div className="fixed right-4 top-4 z-50">{badge}</div>{children}</>;
-
   const navItems = role ? ALL_NAV_ITEMS.filter((item) => item.roles.includes(role)) : [];
   const pageName = getPageName(pathname);
 
   return (
-    <div className="min-h-screen bg-bg">
+    <>
       {/* Topbar */}
       <header
         className="sticky top-0 z-30 flex items-center justify-between px-4"
@@ -221,12 +237,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </>
         )}
       </AnimatePresence>
-
-      {/* Main */}
-      <main style={{ maxWidth: "75rem", margin: "0 auto", padding: "1.5rem" }}>
-        <SetupBanner />
-        {children}
-      </main>
-    </div>
+    </>
   );
 }

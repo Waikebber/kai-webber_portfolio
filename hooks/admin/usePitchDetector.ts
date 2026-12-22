@@ -21,7 +21,11 @@ export function usePitchDetector(
   const rafRef      = useRef<number>(0);
   const bufRef      = useRef<Float32Array<ArrayBuffer>>(new Float32Array(BUFFER_SIZE));
   const onPitchRef  = useRef(onPitch);
-  useEffect(() => { onPitchRef.current = onPitch; }, [onPitch]);
+  const maxFreqRef  = useRef(maxFreq);
+  useEffect(() => {
+    onPitchRef.current = onPitch;
+    maxFreqRef.current = maxFreq;
+  }, [onPitch, maxFreq]);
 
   const stop = useCallback(() => {
     cancelAnimationFrame(rafRef.current);
@@ -63,7 +67,7 @@ export function usePitchDetector(
       const tick = () => {
         if (!analyserRef.current) return;
         analyserRef.current.getFloatTimeDomainData(bufRef.current);
-        onPitchRef.current(autoCorrelate(bufRef.current, ctx.sampleRate, maxFreq));
+        onPitchRef.current(autoCorrelate(bufRef.current, ctx.sampleRate, maxFreqRef.current));
         rafRef.current = requestAnimationFrame(tick);
       };
       rafRef.current = requestAnimationFrame(tick);

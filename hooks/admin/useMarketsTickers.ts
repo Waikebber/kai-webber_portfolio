@@ -26,25 +26,33 @@ export function useMarketsTickers() {
   const [search, setSearch] = useState("");
   const [deleting, setDeleting] = useState<string | null>(null);
 
-  async function reloadWatchlist() {
-    const supabase = createClient();
-    const { data } = await supabase.from("user_watchlist").select("ticker");
-    setWatchlistSet(new Set(data?.map((r) => r.ticker) ?? []));
+  function loadTickers(signal?: AbortSignal) {
+    return fetch("/api/markets/tickers", { signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(String(res.status));
+        return res.json();
+      })
+      .then(setTickers)
+      .catch((error) => {
+        if (!signal?.aborted) console.error("Ticker request failed", error);
+      })
+      .finally(() => { if (!signal?.aborted) setLoading(false); });
   }
 
-  async function reload() {
+  function reload() {
     setLoading(true);
-    try {
-      const res = await fetch("/api/markets/tickers");
-      if (res.ok) setTickers(await res.json());
-    } finally {
-      setLoading(false);
-    }
+    return loadTickers();
   }
 
   useEffect(() => {
-    reload();
-    reloadWatchlist();
+    const controller = new AbortController();
+    const { signal } = controller;
+    loadTickers(signal);
+    createClient().from("user_watchlist").select("ticker").abortSignal(signal)
+      .then(({ data }) => {
+        if (!signal.aborted) setWatchlistSet(new Set(data?.map((r) => r.ticker) ?? []));
+      });
+    return () => controller.abort();
   }, []);
 
   const sectors = useMemo(() => {
@@ -82,7 +90,8 @@ export function useMarketsTickers() {
   async function toggleWatchlist(ticker: string, currentlyIn: boolean) {
     setWatchlistSet((prev) => {
       const next = new Set(prev);
-      currentlyIn ? next.delete(ticker) : next.add(ticker);
+      if (currentlyIn) next.delete(ticker);
+      else next.add(ticker);
       return next;
     });
     const res = await fetch(`/api/markets/tickers/${ticker}/watchlist`, {
@@ -91,7 +100,8 @@ export function useMarketsTickers() {
     if (!res.ok) {
       setWatchlistSet((prev) => {
         const next = new Set(prev);
-        currentlyIn ? next.add(ticker) : next.delete(ticker);
+        if (currentlyIn) next.add(ticker);
+        else next.delete(ticker);
         return next;
       });
       console.error("Watchlist toggle failed", res.status, await res.text());
