@@ -1,4 +1,4 @@
-# Development database
+# Database setup and migrations
 
 The app uses a hosted development project. Normal startup only needs [local configuration](../docs/LOCAL_DEVELOPMENT.md). An existing project with its schema and fixtures already loaded needs no setup SQL or reseeding.
 
@@ -9,7 +9,34 @@ The app uses a hosted development project. Normal startup only needs [local conf
 3. Configure the development keys in the ignored `.env.local`. A replacement project needs a reviewed update to the approved development origin fingerprint in [environment.mjs](../scripts/environment.mjs). It is a SHA-256 digest of the exact project URL without a trailing slash. Keep keys out of the fingerprint and repository.
 4. Run `npm run dev:check`, restore the private media snapshot and run `npm run db:seed`. Verify with `npm run test:dev`. The seed and test scripts accept only the approved development backend and localhost.
 
-For later changes, add incremental migrations and review each target's history and schema separately. **Never replay the baseline on an existing deployment.** A Next.js release does not apply migrations.
+## Updating an existing database
+
+**Never replay the baseline on an existing deployment.** The timestamp at the start of each [migration filename](migrations/) is its version. Create each change once with `supabase migration new <name>` and commit the generated file. Use that same file and version in every environment. Creating the same SQL independently in two projects can give it different versions.
+
+1. Start from current `main`. Check the target project and compare its applied versions with Git before making changes.
+2. Review the pending SQL and test it on the isolated development project. Keep applied migration files intact. Make corrections in a later migration.
+3. Review the Supabase Preview check on the PR and the deployment check on the merge commit. The Supabase GitHub integration can apply pending migrations on `main` independently of the Render build. Keep the schema compatible with the running app during rollout.
+
+### Checking migration history
+
+With an authenticated Supabase CLI v3, replace `PROJECT_REF` with the intended project reference. The dry run lists pending files without applying SQL or updating Vault.
+
+```sh
+supabase migration list --remote=PROJECT_REF
+supabase db push --remote=PROJECT_REF --dry-run --skip-vault
+```
+
+Alternatively, run this read-only query in the project's SQL editor and compare the output with the filenames in the Git commit being deployed.
+
+```sql
+select version, name
+from supabase_migrations.schema_migrations
+order by version;
+```
+
+If **Remote migration versions not found in local migrations directory** appears, stop before pushing. Check the project, branch and migrations directory. Recover missing files from Git or the original migration SQL. Compare the actual schema, grants, policies, functions and any data changes before treating two versions as equivalent.
+
+If only the tracking records are wrong, preserve a private copy of the history and review the specific versions for [migration repair](https://supabase.com/docs/reference/cli/supabase-migration-repair). Repair changes the ledger only. Matching versions alone cannot prove that permissions or database contents match. Repeat both checks and verify the [Supabase workflow](https://supabase.com/docs/guides/deployment/branching/github-integration) on the intended commit. A fully deployed project should have no pending or remote-only versions.
 
 ## Fixtures and private files
 
