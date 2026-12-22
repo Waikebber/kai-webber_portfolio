@@ -1,32 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useGuitarList } from "./useGuitarList";
 import { createClient } from "@/lib/supabase/client";
 import type { Tab } from "@/types/guitar-tabs";
 
 export function useTabs(songId: string) {
-  const [tabs, setTabs] = useState<Tab[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { items, loading, refresh } = useGuitarList(songId, fetchTabs);
+  return { tabs: items, loading, refresh };
+}
 
-  useEffect(() => { fetchTabs(); }, [songId]);
+async function fetchTabs(songId: string): Promise<Tab[]> {
+  const supabase = createClient();
+  const { data } = await supabase
+    .from("tabs")
+    .select("*, tunings(*)")
+    .eq("song_id", songId)
+    .order("created_at");
 
-  async function fetchTabs() {
-    setLoading(true);
-    const supabase = createClient();
-    const { data } = await supabase
-      .from("tabs")
-      .select("*, tunings(*)")
-      .eq("song_id", songId)
-      .order("created_at");
-
-    setTabs(
-      (data ?? []).map((t) => ({
-        ...t,
-        tuning: t.tunings ?? null,
-      }))
-    );
-    setLoading(false);
-  }
-
-  return { tabs, loading, refresh: fetchTabs };
+  return (data ?? []).map((t) => ({
+    ...t,
+    tuning: t.tunings ?? null,
+  }));
 }

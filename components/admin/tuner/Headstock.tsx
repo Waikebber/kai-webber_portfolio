@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { StringTarget } from "@/lib/tunerUtils";
 import PegBadge from "./PegBadge";
 
@@ -42,11 +43,14 @@ export default function Headstock({ strings, activeIndex, activeCents, pinnedStr
   return (
     <div style={{ display: "flex", alignItems: "stretch", justifyContent: "center", gap: "0.5rem" }}>
       {col(LEFT_INDICES)}
-      <img
+      <Image
+        width={411}
+        height={770}
+        unoptimized
         src="/assets/guitar-headstock.webp"
         alt="Guitar headstock"
         draggable={false}
-        style={{ width: "16rem", flexShrink: 0, objectFit: "contain" }}
+        style={{ width: "16rem", height: "auto", flexShrink: 0, objectFit: "contain" }}
       />
       {col(RIGHT_INDICES)}
     </div>

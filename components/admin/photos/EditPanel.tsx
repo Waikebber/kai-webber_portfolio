@@ -1,9 +1,6 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useState } from "react";
-import { getPhotoUrl } from "@/lib/storage";
-import Spinner from "@/components/Spinner";
+import PhotoImage from "@/components/photography/PhotoImage";
 import type { useEditPhoto } from "@/hooks/admin/useEditPhoto";
 
 const REGIONS = ["Japan", "Italy", "California"];
@@ -13,9 +10,7 @@ const selectStyle = {
   border: "1px solid rgba(255,255,255,0.08)",
 };
 
-type EditState = ReturnType<typeof useEditPhoto>;
-
-interface Props extends EditState {}
+type Props = ReturnType<typeof useEditPhoto>;
 
 export default function EditPanel({
   photo, editRegion, setEditRegion,
@@ -29,8 +24,6 @@ export default function EditPanel({
   close, save, deletePhoto,
 }: Props) {
   const isOpen = !!photo;
-  const [thumbLoaded, setThumbLoaded] = useState(false);
-  useEffect(() => { setThumbLoaded(false); }, [photo?.id]);
 
   return (
     <>
@@ -67,16 +60,7 @@ export default function EditPanel({
           <div className="flex-1 overflow-y-auto p-5 flex flex-col gap-5">
             {/* Thumbnail */}
             <div className="relative w-full h-[160px] rounded-[8px] overflow-hidden" style={{ background: "#19191d" }}>
-              {!thumbLoaded && <Spinner />}
-              <Image
-                src={getPhotoUrl(photo.filename)}
-                alt={photo.location}
-                fill
-                unoptimized
-                className="object-cover transition-opacity duration-300"
-                style={{ opacity: thumbLoaded ? 1 : 0 }}
-                onLoad={() => setThumbLoaded(true)}
-              />
+              <PhotoImage key={photo.id} photo={photo} thumbnail />
             </div>
 
             {/* Filename (read-only) */}

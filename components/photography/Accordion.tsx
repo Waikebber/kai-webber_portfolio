@@ -1,10 +1,8 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { getPhotoUrl } from "@/lib/storage";
-import Spinner from "@/components/Spinner";
+import PhotoImage from "./PhotoImage";
 import type { Photo, PhotoRegion, RegionId } from "@/types";
 
 export default function Accordion({
@@ -26,9 +24,6 @@ export default function Accordion({
 }) {
   const photo = photos[activeIndex];
   const total = photos.length;
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => { setLoaded(false); }, [photo.id]);
   const [venue, city] = photo.location.includes(",")
     ? photo.location.split(",").map((s) => s.trim())
     : [photo.location, null];
@@ -64,17 +59,7 @@ export default function Accordion({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
           >
-            {!loaded && <Spinner size={32} />}
-            <Image
-              src={getPhotoUrl(photo.filename)}
-              alt={photo.location}
-              fill
-              unoptimized
-              className="object-contain transition-opacity duration-300"
-              style={{ opacity: loaded ? 1 : 0 }}
-              priority
-              onLoad={() => setLoaded(true)}
-            />
+            <PhotoImage photo={photo} />
           </motion.div>
         </AnimatePresence>
 

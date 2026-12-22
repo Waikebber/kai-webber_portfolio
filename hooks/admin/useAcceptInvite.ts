@@ -50,7 +50,7 @@ export function useAcceptInvite() {
       setEmail(user.email ?? "");
       setStatus("ready");
     });
-  }, []);
+  }, [router]);
 
   async function submit() {
     setError(null);

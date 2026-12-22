@@ -36,7 +36,7 @@ export default function SetupTotpPage() {
 
       setStatus("ready");
     });
-  }, []);
+  }, [router]);
 
   async function onTotpSuccess() {
     const supabase = createClient();

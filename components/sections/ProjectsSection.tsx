@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { AnimatePresence } from "framer-motion";
+import { useIsMobile } from "@/hooks/useIsMobile";
 import { getProjects } from "@/lib/data";
 import ProjectTile from "@/components/projects/ProjectTile";
 import ProjectExpanded from "@/components/projects/ProjectExpanded";
@@ -21,17 +22,9 @@ const base = getProjects();
 export default function ProjectsSection() {
   const [projects, setProjects] = useState<Project[]>(base);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [isMobile, setIsMobile] = useState(false);
+  const isMobile = useIsMobile();
   const scrollLockY = useRef(0);
   const activeProject = projects.find((p) => p.id === activeId) ?? null;
-
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 48rem)");
-    setIsMobile(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
 
   useEffect(() => {
     if (!isMobile || !activeId) return;

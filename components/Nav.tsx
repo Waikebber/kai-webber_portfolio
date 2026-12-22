@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { useIsMobile } from "@/hooks/useIsMobile";
 import { motion, AnimatePresence } from "framer-motion";
 
 const NAV_LINKS = [
@@ -17,45 +18,31 @@ const NAV_LINKS = [
 
 export default function Nav() {
   const pathname = usePathname();
-  const [pastHero, setPastHero] = useState(false);
+  return <Navigation key={pathname} pathname={pathname} />;
+}
+
+function Navigation({ pathname }: { pathname: string }) {
+  const [pastHero, setPastHero] = useState(pathname !== "/");
   const [mouseNearTop, setMouseNearTop] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const isMobile = useIsMobile();
   const [menuOpen, setMenuOpen] = useState(false);
-  const observerRef = useRef<IntersectionObserver | null>(null);
 
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 48rem)");
-    setIsMobile(mq.matches);
-    const mqHandler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
-    mq.addEventListener("change", mqHandler);
-
     const handleMouseMove = (e: MouseEvent) => setMouseNearTop(e.clientY < 80);
     window.addEventListener("mousemove", handleMouseMove);
 
     const hero = document.getElementById("hero");
-    if (!hero) {
-      setPastHero(true);
-      return () => {
-        mq.removeEventListener("change", mqHandler);
-        window.removeEventListener("mousemove", handleMouseMove);
-      };
-    }
-
-    observerRef.current = new IntersectionObserver(
+    const observer = new IntersectionObserver(
       ([entry]) => setPastHero(!entry.isIntersecting),
       { threshold: 0.1 }
     );
-    observerRef.current.observe(hero);
+    if (hero) observer.observe(hero);
 
     return () => {
-      observerRef.current?.disconnect();
-      mq.removeEventListener("change", mqHandler);
+      observer.disconnect();
       window.removeEventListener("mousemove", handleMouseMove);
     };
   }, []);
-
-  // Close menu when route changes
-  useEffect(() => { setMenuOpen(false); }, [pathname]);
 
   const visible = !pastHero || mouseNearTop;
   const navY = isMobile || visible ? 0 : -72;

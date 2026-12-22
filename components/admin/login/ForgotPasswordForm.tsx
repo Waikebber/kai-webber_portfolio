@@ -23,7 +23,7 @@ export default function ForgotPasswordForm({ email, setEmail, error, message, lo
           required
           disabled={sent}
           className="h-[42px] rounded-[6px] px-3 text-warm-white text-[13px] outline-none disabled:opacity-50"
-          style={{ background: "#19191d", border: "1px solid rgba(255,255,255,0.08)" }}
+          style={inputStyle}
         />
       </div>
 
