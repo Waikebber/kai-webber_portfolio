@@ -7,7 +7,7 @@ Next.js runs on this computer. Auth, Postgres and files live in a separate hoste
 ## Start a fresh development environment
 
 1. With Node 22 (tested on 22.19.0), run `npm ci` to install the [locked dependencies](../package-lock.json).
-2. If `.env.local` is missing, copy [`.env.example`](../.env.example) to that path. Fill in the URL, publishable key and server secret from the approved development project privately. Keep the template's development mode, localhost origin and disabled Markets setting. Remove conflicting shell variables, including Markets credentials.
+2. If `.env.local` is missing, copy [`.env.example`](../.env.example) to that path. Fill in the URL, publishable key and server secret from the approved development project privately. Keep the template's development mode and localhost origin. Remove conflicting shell variables.
 3. Run `npm run dev:check`. It verifies the target, both keys, email login, closed registration and bucket visibility. If it fails, check the selected project and its availability, Auth settings and [database setup](../supabase/README.md). Resolve the mismatch before making changes.
 4. Run `npm run dev`. It repeats the check and binds to localhost on port 3000. Free that port if occupied. Use the same hostname and port for callbacks.
 

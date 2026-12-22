@@ -4,7 +4,7 @@ The app uses a hosted development project. Normal startup only needs [local conf
 
 ## Start from an empty project
 
-1. Check the target and migration history. Apply the [baseline](migrations/20261221042239_portfolio_baseline.sql) once, through a Supabase migration, to an empty Supabase project. It creates the application tables, grants, row-level policies, guest role trigger, photo ordering function and five buckets. The individual SQL folders and [old checklist](schema.sql) are historical references.
+1. Check the target and migration history. On an empty Supabase project, apply all [migrations](migrations/) in timestamp order, starting with the [baseline](migrations/20261221042239_portfolio_baseline.sql). The resulting schema includes eleven application tables, grants, row-level policies, a guest role trigger, a photo ordering function and five buckets. The individual SQL folders and [old checklist](schema.sql) are historical references.
 2. Configure hosted Auth separately. Enable email/password login and TOTP, disable public and anonymous signup, and use the localhost site and callback URLs in [config.toml](config.toml). The CLI settings do not change hosted Auth. Invitations provision guests by default.
 3. Configure the development keys in the ignored `.env.local`. A replacement project needs a reviewed update to the approved development origin fingerprint in [environment.mjs](../scripts/environment.mjs). It is a SHA-256 digest of the exact project URL without a trailing slash. Keep keys out of the fingerprint and repository.
 4. Run `npm run dev:check`, restore the private media snapshot and run `npm run db:seed`. Verify with `npm run test:dev`. The seed and test scripts accept only the approved development backend and localhost.
@@ -22,4 +22,4 @@ For later changes, add incremental migrations and review each target's history a
 
 **This affects every checkout using the shared development project.** Back up any development work you intend to keep. Run `npm run db:reset` in an interactive terminal and verify the project in the prompt. The command validates the environment and local fixtures before asking for confirmation.
 
-It removes gallery, résumé, project, guitar, tuning, recent and watchlist data and clears all files in the five app buckets. It then seeds the fixtures again. The schema, Auth users, onboarding history and MFA survive. Storage and Postgres changes are separate operations. After an interruption inspect both before retrying.
+It removes gallery, résumé, project, guitar and tuning data, clears recent tabs and removes all files in the five app buckets. It then seeds the fixtures again. The schema, Auth users, onboarding history and MFA survive. Storage and Postgres changes are separate operations. After an interruption inspect both before retrying.

@@ -107,8 +107,8 @@ if (reset) {
   const answer = await prompt.question("Delete ALL development content and media, keeping accounts and MFA? Type RESET KaiWebberPortfolioDB-Dev: ");
   prompt.close();
   if (answer !== "RESET KaiWebberPortfolioDB-Dev") throw Error("Cancelled. Nothing changed.");
-  for (const table of ["user_watchlist","tab_recents","tabs","songs","artists","genres","tunings","photos","resume","project_images"]) {
-    const field = ["user_watchlist","tab_recents"].includes(table) ? "user_id" : "id";
+  for (const table of ["tab_recents","tabs","songs","artists","genres","tunings","photos","resume","project_images"]) {
+    const field = table === "tab_recents" ? "user_id" : "id";
     await result(db.from(table).delete().not(field, "is", null), "Clear " + table);
   }
   for (const bucket of new Set(files.map(f => f.bucket))) {

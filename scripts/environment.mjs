@@ -43,10 +43,6 @@ export function validateEnvironment(env, localOnly = false) {
   } else if (site !== "http://localhost:3000" || (env.PORT && env.PORT !== "3000")) {
     throw Error("Development callbacks and PORT must use localhost:3000.");
   }
-  if (env.MARKETS_API_KEY || env.MARKETS_API_URL ||
-      (env.NEXT_PUBLIC_MARKETS_ENABLED && env.NEXT_PUBLIC_MARKETS_ENABLED !== "false")) {
-    throw Error("Remove all Markets credentials and disable Markets outside production.");
-  }
   if (!env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.startsWith("sb_publishable_") ||
       !env.SUPABASE_SECRET_KEY?.startsWith("sb_secret_")) {
     throw Error("Set both development keys in .env.local. Never reuse the production keys.");
