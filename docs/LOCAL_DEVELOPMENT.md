@@ -43,6 +43,8 @@ The application uses `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLIS
 
 ## Deployment checks
 
+For database changes, [compare migration history](../supabase/README.md#checking-migration-history) before release. Check the Supabase workflow on the merge commit separately from the Render application deployment.
+
 The [target check](../scripts/environment.mjs) restricts production to the approved Render service, branch and origins. A preview requires development credentials and its own Render callback origin. Local mail delivery is unavailable on previews.
 
 Keep automatic PR previews off until production variables are excluded from the entire preview build and runtime. [Render service previews](https://render.com/docs/service-previews) can inherit settings before the application's checks run.
